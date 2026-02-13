@@ -62,6 +62,12 @@ namespace SC3CE_Patcher
 
             bw.Write(val);
         }
+        public static void writeFloat16(BinaryWriter bw,float Value)
+        {
+            byte[] floatBytes = System.BitConverter.GetBytes(Value);
+            
+            for (int i = 0; i < 2; i++) bw.Write(floatBytes[i+2]);
+        }
 
         public static byte swapByte(BinaryReader br)
         {

@@ -2,9 +2,10 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
-using System.BitConverter;
+//using System.BitConverter;
 
 namespace SC3CE_Patcher
 {
@@ -53,14 +54,14 @@ namespace SC3CE_Patcher
             Helper.writeInt16(bw, 1, Patcher.endian);//Change to OLK Entry 1
             
             fs.Seek(0x9110C, SeekOrigin.Begin);
-            Helper.writeInt16(bw, 0xFFFF, Patcher.endian);//Move start to -1 (Why Mitsu is ID 1 so now he is the 0th entry)
+            Helper.writeInt16(bw, -1, Patcher.endian);//Move start to -1 (Why Mitsu is ID 1 so now he is the 0th entry)
 
             //Again cuz the game coded it this way....
             fs.Seek(0x91128, SeekOrigin.Begin);
             Helper.writeInt16(bw, 1, Patcher.endian);//Change to OLK Entry 1
             
             fs.Seek(0x9113C, SeekOrigin.Begin);
-            Helper.writeInt16(bw, 0xFFFF, Patcher.endian);//Move start to -1 (Why Mitsu is ID 1 so now he is the 0th entry)
+            Helper.writeInt16(bw, -1, Patcher.endian);//Move start to -1 (Why Mitsu is ID 1 so now he is the 0th entry)
 
         }
 
@@ -72,12 +73,35 @@ namespace SC3CE_Patcher
         }
         public static void VoiceLineFix(FileStream fs, BinaryWriter bw)
         {
-            //Originaly 480.0 len now 580.0
-            float newTime = 580.0f;
-            byte[] newTimeArr = BitConverter.GetBytes(newTime);
-            
+            // 480.0 now 580.0
             fs.Seek(0xA7C6C, SeekOrigin.Begin);
-            Helper.writeInt16(bw, 17392, Patcher.endian);//Let me cook up something more readable.
+            Helper.writeFloat16(bw, 580.0f);
+
+            // 240.0 now 290.0
+            fs.Seek(0xA7DD8, SeekOrigin.Begin);
+            Helper.writeFloat16(bw, 290.0f);
+
+            // 480 now 580
+            fs.Seek(0xA7EA4, SeekOrigin.Begin);
+            Helper.writeInt16(bw, 580 ,Patcher.endian);
+
+            // 355.0 now 400.0
+            fs.Seek(0xAC098, SeekOrigin.Begin);
+            Helper.writeFloat16(bw, 400.0f);
+        }
+        public static void NTerrorNameFix(FileStream fs, BinaryWriter bw)
+        {
+            // It just to dam long
+            char[] CAPS = "N. TERROR\0\0\0".ToCharArray();
+            char[] Eng = "N. Terror\0\0\0".ToCharArray();
+            char[] Enc = "N.$13 $l4TE$l6RR$l4OR\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0".ToCharArray();
+            fs.Seek(0x493700, SeekOrigin.Begin);
+            bw.Write(CAPS);
+            fs.Seek(0x493710, SeekOrigin.Begin);
+            bw.Write(Eng);
+            fs.Seek(0x493720, SeekOrigin.Begin);
+            bw.Write(Enc);
+
         }
 
         /*
@@ -101,6 +125,8 @@ namespace SC3CE_Patcher
 
                     CustomTalesOfSouls(fs, bw);
                     Unk(fs, bw);
+                    VoiceLineFix(fs, bw);
+                    NTerrorNameFix(fs, bw);
 
                     Patcher.WriteString(Patcher.statusTextBox, String.Format("ELF patch successful!"));
                 }
