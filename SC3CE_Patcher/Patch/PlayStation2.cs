@@ -103,6 +103,93 @@ namespace SC3CE_Patcher
             bw.Write(Enc);
 
         }
+        public static void InfernoNameFix(FileStream fs, BinaryWriter bw)
+        {
+            // Replace WILL-O'-THE-WISP to INFERNO
+            char[] CAPS = "INFERNO\0\0\0\0\0\0\0\0\0".ToCharArray();
+            char[] Eng = "Inferno\0\0\0\0\0\0\0\0\0\0".ToCharArray();
+            char[] Enc = "I$l5N$l3F$l5ER$l5NO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0".ToCharArray();
+            fs.Seek(0x493768, SeekOrigin.Begin);
+            bw.Write(CAPS);
+            fs.Seek(0x493780, SeekOrigin.Begin);
+            bw.Write(Eng);
+            fs.Seek(0x493798, SeekOrigin.Begin);
+            bw.Write(Enc);
+
+        }
+
+        public static void BonusCSS(FileStream fs, BinaryWriter bw)
+        {
+            fs.Seek(0x4A5A90, SeekOrigin.Begin);
+            bw.Write((byte)0x43); // Hwang to Arthur
+            fs.Seek(0x4A5A91, SeekOrigin.Begin);
+            bw.Write((byte)0x54); // Li Long to Revenant
+            fs.Seek(0x4A5A92, SeekOrigin.Begin);
+            bw.Write((byte)0x42); // Arthur to Greed
+            fs.Seek(0x4A5A93, SeekOrigin.Begin);
+            bw.Write((byte)0x41); // Revenant to Miser
+            fs.Seek(0x4A5A94, SeekOrigin.Begin);
+            bw.Write((byte)0x46); // Greed to Valeria
+            fs.Seek(0x4A5A95, SeekOrigin.Begin);
+            bw.Write((byte)0x47); // Miser to Hualin
+            fs.Seek(0x4A5A96, SeekOrigin.Begin);
+            bw.Write((byte)0x4F); // Valeria to Lynette
+            fs.Seek(0x4A5A97, SeekOrigin.Begin);
+            bw.Write((byte)0x4E); // Hualin to Abelia
+            fs.Seek(0x4A5A98, SeekOrigin.Begin);
+            bw.Write((byte)0x45); // Lynette to Luna
+            fs.Seek(0x4A5A99, SeekOrigin.Begin);
+            bw.Write((byte)0x48); // Abelia to Girardot
+            fs.Seek(0x4A5A9A, SeekOrigin.Begin);
+            bw.Write((byte)0x4C); // Luna to Chester
+            fs.Seek(0x4A5A9B, SeekOrigin.Begin);
+            bw.Write((byte)0x4A); // Girardot to Demuth
+            fs.Seek(0x4A5A9C, SeekOrigin.Begin);
+            bw.Write((byte)0x4B); // Chester to Aurelia
+            fs.Seek(0x4A5A9D, SeekOrigin.Begin);
+            bw.Write((byte)0x4D); // Demuth to Strife
+            fs.Seek(0x4A5A9E, SeekOrigin.Begin);
+            bw.Write((byte)0x26); // Aurelia to abyss
+            fs.Seek(0x4A5A9F, SeekOrigin.Begin);
+            bw.Write((byte)0x27); // Strife to Night Terror
+            fs.Seek(0x4A5AA0, SeekOrigin.Begin);
+            bw.Write((byte)0x00); // Amy to Null
+        }
+
+        public static void CSS(FileStream fs, BinaryWriter bw)
+        {
+            byte[] data1 = new byte[7] { 0xF3, 0x00, 0x01, 0x0C, 0x07, 0x00, 0x00 };
+            fs.Seek(0x4A5C76, SeekOrigin.Begin);
+            bw.Write(data1); // Random Creation to Bonus Characters
+
+            byte[] data2 = new byte[5] { 0x51, 0x00, 0x01, 0x3F, 0x07 };
+            fs.Seek(0x4A5CB2, SeekOrigin.Begin);
+            bw.Write(data2); // Memorycard1 to Li Long
+
+            byte[] data3 = new byte[5] { 0xF1, 0x00, 0x01, 0x06, 0x00 };
+            fs.Seek(0x4A5CE2, SeekOrigin.Begin);
+            bw.Write(data3); // Olcadan to MemoryCard1
+
+            byte[] data4 = new byte[5] { 0x30, 0x00, 0x01, 0x52, 0x00 };
+            fs.Seek(0x4A5CEE, SeekOrigin.Begin);
+            bw.Write(data4); // Bonus characters to Amy
+
+            byte[] data5 = new byte[4] { 0x25, 0x00, 0x02, 0x3C };
+            fs.Seek(0x4A5CFA, SeekOrigin.Begin);
+            bw.Write(data5); // Cervantes to Olcadan
+
+            byte[] data6 = new byte[4] { 0x14, 0x00, 0x02, 0x2C };
+            fs.Seek(0x4A5D06, SeekOrigin.Begin);
+            bw.Write(data6); // Lizardman to Cervantes
+
+            byte[] data7 = new byte[5] { 0x0E, 0x00, 0x02, 0x24, 0x00 };
+            fs.Seek(0x4A5D12, SeekOrigin.Begin);
+            bw.Write(data7); // Abyss to Lizardman
+
+            byte[] data8 = new byte[5] { 0x44, 0x00, 0x01, 0x3E, 0x07 };
+            fs.Seek(0x4A5D1E, SeekOrigin.Begin);
+            bw.Write(data8); // MemoryCard2 to Hwang
+        }
 
         /*
         OLK names
@@ -127,6 +214,9 @@ namespace SC3CE_Patcher
                     Unk(fs, bw);
                     VoiceLineFix(fs, bw);
                     NTerrorNameFix(fs, bw);
+                    InfernoNameFix(fs, bw);
+                    BonusCSS(fs, bw);
+                    CSS(fs, bw);
 
                     Patcher.WriteString(Patcher.statusTextBox, String.Format("ELF patch successful!"));
                 }
