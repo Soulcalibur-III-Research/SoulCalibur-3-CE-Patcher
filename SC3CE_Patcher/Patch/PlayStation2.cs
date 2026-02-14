@@ -103,6 +103,20 @@ namespace SC3CE_Patcher
             bw.Write(Enc);
 
         }
+        public static void InfernoNameFix(FileStream fs, BinaryWriter bw)
+        {
+            // Replace WILL-O'-THE-WISP to INFERNO
+            char[] CAPS = "INFERNO\0\0\0\0\0\0\0\0\0".ToCharArray();
+            char[] Eng = "Inferno\0\0\0\0\0\0\0\0\0\0".ToCharArray();
+            char[] Enc = "I$l5N$l3F$l5ER$l5NO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0".ToCharArray();
+            fs.Seek(0x493768, SeekOrigin.Begin);
+            bw.Write(CAPS);
+            fs.Seek(0x493780, SeekOrigin.Begin);
+            bw.Write(Eng);
+            fs.Seek(0x493798, SeekOrigin.Begin);
+            bw.Write(Enc);
+
+        }
 
         /*
         OLK names
